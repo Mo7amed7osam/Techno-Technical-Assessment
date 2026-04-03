@@ -19,6 +19,28 @@ import {
   updateTaskBodySchema
 } from "./task.schemas";
 
+const actorHeaderDocSchema = z.object({
+  "x-user-id": z.string().cuid().describe("Acting user id")
+});
+
+const validationErrorResponse = {
+  description: "Validation error.",
+  content: {
+    "application/json": {
+      schema: createErrorEnvelopeSchema(z.array(validationErrorDetailSchema))
+    }
+  }
+};
+
+const notFoundResponse = {
+  description: "Referenced resource was not found.",
+  content: {
+    "application/json": {
+      schema: createErrorEnvelopeSchema()
+    }
+  }
+};
+
 export const registerTaskPaths = (registry: OpenAPIRegistry): void => {
   registry.register("Task", taskDtoSchema);
   registry.register("TaskDetail", taskDetailDtoSchema);
@@ -42,14 +64,7 @@ export const registerTaskPaths = (registry: OpenAPIRegistry): void => {
           }
         }
       },
-      422: {
-        description: "Validation error.",
-        content: {
-          "application/json": {
-            schema: createErrorEnvelopeSchema(z.array(validationErrorDetailSchema))
-          }
-        }
-      }
+      422: validationErrorResponse
     }
   });
 
@@ -85,6 +100,7 @@ export const registerTaskPaths = (registry: OpenAPIRegistry): void => {
     path: "/tasks",
     summary: "Create a task",
     request: {
+      headers: actorHeaderDocSchema,
       body: {
         content: {
           "application/json": {
@@ -102,14 +118,8 @@ export const registerTaskPaths = (registry: OpenAPIRegistry): void => {
           }
         }
       },
-      422: {
-        description: "Validation error.",
-        content: {
-          "application/json": {
-            schema: createErrorEnvelopeSchema(z.array(validationErrorDetailSchema))
-          }
-        }
-      }
+      404: notFoundResponse,
+      422: validationErrorResponse
     }
   });
 
@@ -118,6 +128,7 @@ export const registerTaskPaths = (registry: OpenAPIRegistry): void => {
     path: "/tasks/{id}",
     summary: "Update a task",
     request: {
+      headers: actorHeaderDocSchema,
       params: entityIdParamSchema,
       body: {
         content: {
@@ -135,7 +146,9 @@ export const registerTaskPaths = (registry: OpenAPIRegistry): void => {
             schema: createSuccessEnvelopeSchema(taskDtoSchema, z.null())
           }
         }
-      }
+      },
+      404: notFoundResponse,
+      422: validationErrorResponse
     }
   });
 
@@ -144,6 +157,7 @@ export const registerTaskPaths = (registry: OpenAPIRegistry): void => {
     path: "/tasks/{id}/comments",
     summary: "Add a task comment",
     request: {
+      headers: actorHeaderDocSchema,
       params: entityIdParamSchema,
       body: {
         content: {
@@ -161,7 +175,9 @@ export const registerTaskPaths = (registry: OpenAPIRegistry): void => {
             schema: createSuccessEnvelopeSchema(commentDtoSchema, z.null())
           }
         }
-      }
+      },
+      404: notFoundResponse,
+      422: validationErrorResponse
     }
   });
 
@@ -170,6 +186,7 @@ export const registerTaskPaths = (registry: OpenAPIRegistry): void => {
     path: "/tasks/{id}/archive",
     summary: "Archive a task",
     request: {
+      headers: actorHeaderDocSchema,
       params: entityIdParamSchema
     },
     responses: {
@@ -180,7 +197,9 @@ export const registerTaskPaths = (registry: OpenAPIRegistry): void => {
             schema: createSuccessEnvelopeSchema(taskDtoSchema, z.null())
           }
         }
-      }
+      },
+      404: notFoundResponse,
+      422: validationErrorResponse
     }
   });
 };
