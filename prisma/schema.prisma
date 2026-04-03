@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String        @id @default(cuid())
+  name             String
+  email            String        @unique
+  tasks            Task[]
+  authoredComments Comment[]
+  activityLogs     ActivityLog[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+}
+
+model Task {
+  id           String         @id @default(cuid())
+  title        String
+  description  String?
+  status       String         @default("BACKLOG")
+  priority     String         @default("MEDIUM")
+  category     String?
+  dueDate      DateTime?
+  assigneeId   String?
+  archived     Boolean        @default(false)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  assignee     User?          @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+  comments     Comment[]
+  activityLogs ActivityLog[]
+
+  @@index([status])
+  @@index([priority])
+  @@index([assigneeId])
+  @@index([archived])
+  @@index([createdAt])
+  @@index([dueDate])
+  @@index([archived, createdAt])
+  @@index([archived, priority])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  taskId    String
+  authorId  String
+  message   String
+  createdAt DateTime @default(now())
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([taskId])
+}
+
+model ActivityLog {
+  id        String         @id @default(cuid())
+  taskId    String
+  userId    String
+  action    String
+  field     String?
+  oldValue  String?
+  newValue  String?
+  createdAt DateTime       @default(now())
+  task      Task           @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user      User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([taskId])
+}
