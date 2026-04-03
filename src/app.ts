@@ -9,6 +9,7 @@ import { sanitizeRequest } from "./middlewares/sanitizeRequest";
 import { createGlobalRateLimiter } from "./config/rateLimit";
 import { createTaskRouter } from "./modules/task/task.routes";
 import { createUserRouter } from "./modules/user/user.routes";
+import { successResponse } from "./utils/apiResponse";
 
 export const createApp = (controllers: ApplicationControllers) => {
   const app = express();
@@ -22,17 +23,25 @@ export const createApp = (controllers: ApplicationControllers) => {
 
   setupSwagger(app);
 
+  app.get("/", (_request, response) => {
+    response.status(200).json(
+      successResponse({
+        message: "Eng Tasks API is running",
+        docs: "/api-docs",
+        health: "/health"
+      })
+    );
+  });
+
   app.use("/tasks", createTaskRouter(controllers.taskController, controllers.commentController));
   app.use("/users", createUserRouter(controllers.userController));
 
   app.get("/health", (_request, response) => {
-    response.status(200).json({
-      data: {
+    response.status(200).json(
+      successResponse({
         status: "ok"
-      },
-      meta: null,
-      error: null
-    });
+      })
+    );
   });
 
   app.use(notFoundHandler);

@@ -26,6 +26,31 @@ describe("Eng Tasks API", () => {
     await cacheService.disconnect();
   });
 
+  it("returns reviewer-friendly root and health responses", async () => {
+    const rootResponse = await request(app).get("/");
+    const healthResponse = await request(app).get("/health");
+
+    expect(rootResponse.status).toBe(200);
+    expect(rootResponse.body).toEqual({
+      data: {
+        message: "Eng Tasks API is running",
+        docs: "/api-docs",
+        health: "/health"
+      },
+      meta: null,
+      error: null
+    });
+
+    expect(healthResponse.status).toBe(200);
+    expect(healthResponse.body).toEqual({
+      data: {
+        status: "ok"
+      },
+      meta: null,
+      error: null
+    });
+  });
+
   it("lists tasks with pagination, filtering, and priority sorting while excluding archived tasks by default", async () => {
     const response = await request(app)
       .get("/tasks")
