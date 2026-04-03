@@ -23,7 +23,7 @@ The API runs at `http://localhost:3000` by default.
 
 ## Live Demo
 
-`TBD`
+`https://techno-technical-assessment.onrender.com/`
 
 ## Environment
 
